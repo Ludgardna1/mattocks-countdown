@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>2026 MATTOCKS Family Reunion Countdown</title>
+  <style>
+    :root {
+      --bg: #000000;
+      --red: #e11d21;
+      --yellow: #f1c40f;
+      --green: #2ecc71;
+      --white: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    html, body {
+      height: 100%;
+      margin: 0;
+      background: var(--bg);
+      color: var(--white);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", sans-serif;
+    }
+    .wrap {
+      min-height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .card {
+      width: min(1100px, 100%);
+      text-align: center;
+    }
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(28px, 4vw + 8px, 56px);
+      letter-spacing: 2px;
+      font-weight: 800;
+      color: var(--red);
+      text-transform: uppercase;
+    }
+    .subtitle {
+      font-size: clamp(16px, 1.5vw + 8px, 28px);
+      margin-bottom: 28px;
+      color: var(--yellow);
+      letter-spacing: 1px;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: clamp(10px, 2.2vw, 24px);
+      margin: 0 auto;
+    }
+    .unit {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.09);
+      border-radius: 14px;
+      padding: clamp(14px, 2.5vw, 28px);
+      backdrop-filter: blur(2px);
+      transition: transform .12s ease;
+    }
+    .unit:active { transform: scale(0.99); }
+    .value {
+      font-variant-numeric: tabular-nums;
+      font-size: clamp(40px, 7vw, 96px);
+      line-height: 1;
+      margin-bottom: 8px;
+      font-weight: 900;
+    }
+    .label {
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      font-weight: 700;
+      font-size: clamp(12px, 1.2vw, 16px);
+      opacity: 0.9;
+    }
+    .days .value, .days .label   { color: var(--green); }
+    .hours .value, .hours .label { color: var(--yellow); }
+    .minutes .value, .minutes .label { color: var(--red); }
+    .seconds .value, .seconds .label { color: var(--white); }
+
+    .footer {
+      margin-top: 28px;
+      font-size: clamp(12px, 1.2vw, 16px);
+      color: rgba(255,255,255,0.8);
+    }
+    .date {
+      color: var(--red);
+      font-weight: 800;
+    }
+
+    @media (max-width: 640px) {
+      .grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <main class="card" role="main" aria-live="polite">
+      <h1>2026 MATTOCKS Family Reunion</h1>
+      <div class="subtitle">Countdown to July 31, 2026</div>
+
+      <section class="grid" aria-label="Countdown">
+        <div class="unit days" aria-label="Days">
+          <div class="value" id="days">–</div>
+          <div class="label">Days</div>
+        </div>
+        <div class="unit hours" aria-label="Hours">
+          <div class="value" id="hours">–</div>
+          <div class="label">Hours</div>
+        </div>
+        <div class="unit minutes" aria-label="Minutes">
+          <div class="value" id="minutes">–</div>
+          <div class="label">Minutes</div>
+        </div>
+        <div class="unit seconds" aria-label="Seconds">
+          <div class="value" id="seconds">–</div>
+          <div class="label">Seconds</div>
+        </div>
+      </section>
+
+      <div class="footer">
+        Event start: <span class="date">July 31, 2026</span> — timer runs in your local time.
+      </div>
+    </main>
+  </div>
+
+  <script>
+    // Target: July 31, 2026 12:00 AM America/New_York (EDT, UTC-4)
+    // Using a fixed offset ISO timestamp avoids locale parsing differences.
+    const target = new Date("2026-07-31T00:00:00-04:00").getTime();
+
+    const elDays = document.getElementById("days");
+    const elHours = document.getElementById("hours");
+    const elMinutes = document.getElementById("minutes");
+    const elSeconds = document.getElementById("seconds");
+
+    function update() {
+      const now = Date.now();
+      let diff = Math.max(0, target - now);
+
+      const sec = 1000;
+      const min = 60 * sec;
+      const hr  = 60 * min;
+      const day = 24 * hr;
+
+      const days = Math.floor(diff / day);
+      diff -= days * day;
+      const hours = Math.floor(diff / hr);
+      diff -= hours * hr;
+      const minutes = Math.floor(diff / min);
+      diff -= minutes * min;
+      const seconds = Math.floor(diff / sec);
+
+      elDays.textContent = String(days);
+      elHours.textContent = String(hours).padStart(2, "0");
+      elMinutes.textContent = String(minutes).padStart(2, "0");
+      elSeconds.textContent = String(seconds).padStart(2, "0");
+
+      if (target - now <= 0) {
+        clearInterval(ticker);
+        document.querySelector(".subtitle").textContent = "It's reunion time!";
+        document.querySelector(".footer").textContent = "Have an amazing 2026 MATTOCKS Family Reunion!";
+      }
+    }
+
+    // First paint ASAP, then tick every second.
+    update();
+    const ticker = setInterval(update, 1000);
+  </script>
+</body>
+</html>
